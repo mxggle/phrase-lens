@@ -158,8 +158,10 @@ struct TranslatorView: View {
           model.speakInput()
         }
 
+        // Asked for from the window, so the text comes back here rather than
+        // opening in the pop-up the shortcut uses.
         IconButton(title: L10n.isChinese ? "截屏识别文字 (OCR)" : "Capture text from the screen", symbol: "viewfinder") {
-          model.captureOCR()
+          model.captureOCR(intoWorkbench: true)
         }
 
         IconButton(

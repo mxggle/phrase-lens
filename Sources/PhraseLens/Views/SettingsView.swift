@@ -1456,8 +1456,8 @@ private struct CaptureSettingsPane: View {
       SettingsCard(
         L10n.isChinese ? "快捷键与权限" : "Shortcut & Permission",
         caption: L10n.isChinese
-          ? "按下后框选屏幕上的一块区域，识别出的文字会放进主窗口的工作台。图片、视频字幕、不能选中的界面文字都可以。"
-          : "Press it, then drag across part of the screen; the text found there lands in the workbench. "
+          ? "按下后框选屏幕上的一块区域，识别出的文字会在鼠标旁的浮窗里处理。图片、视频字幕、不能选中的界面文字都可以。"
+          : "Press it, then drag across part of the screen; the text found there opens in a pop-up beside the pointer. "
             + "It works on images, subtitles, and text an app will not let you select."
       ) {
         ShortcutSettingRow(
@@ -1484,7 +1484,27 @@ private struct CaptureSettingsPane: View {
         }
       }
 
+      SettingsCard(L10n.isChinese ? "框选时" : "While Selecting") {
+        SwitchRow(
+          L10n.isChinese ? "隐藏主窗口" : "Hide the main window",
+          detail: L10n.isChinese
+            ? "框选时主窗口先隐身，免得挡住要识别的文字，框选完回到原处。关闭后主窗口保持不动，也能框选它里面的文字。"
+            : "It turns invisible while you drag, so it cannot cover the text, and comes back as it was. "
+              + "When off, it stays put, and you can capture text inside it too.",
+          isOn: $settingsStore.settings.screenTextHidesMainWindow
+        )
+      }
+
       SettingsCard(L10n.isChinese ? "识别之后" : "After Capture") {
+        SwitchRow(
+          L10n.isChinese ? "在浮窗中显示结果" : "Show results in a pop-up",
+          detail: L10n.isChinese
+            ? "在鼠标旁弹出查词浮窗，动作、弹出位置和固定都跟查词浮窗一样。关闭后，识别出的文字放进主窗口的工作台。"
+            : "Opens the lookup pop-up beside the pointer, with the lookup pop-up's actions, position, and pin. "
+              + "When off, the text lands in the workbench in the main window instead.",
+          isOn: $settingsStore.settings.screenTextShowsPopup
+        )
+        Hairline()
         SwitchRow(
           L10n.isChinese ? "自动运行" : "Run automatically",
           detail: L10n.isChinese
