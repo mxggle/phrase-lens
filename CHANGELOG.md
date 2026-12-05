@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] — 2026-12-05
+
+### Added
+
+- open screen text in the lookup pop-up beside the pointer (#25).
+
 ## [0.18.2] — 2026-11-28
 
 ### Fixed
@@ -536,7 +542,8 @@ themselves, so an unrecognized value costs that value and not the collection.
 
 - The About pane resolves the bundle version dynamically.
 
-[Unreleased]: https://github.com/mxggle/phrase-lens/compare/v0.18.2...HEAD
+[Unreleased]: https://github.com/mxggle/phrase-lens/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/mxggle/phrase-lens/compare/v0.18.2...v0.19.0
 [0.18.2]: https://github.com/mxggle/phrase-lens/compare/v0.18.1...v0.18.2
 [0.18.1]: https://github.com/mxggle/phrase-lens/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/mxggle/phrase-lens/compare/v0.17.1...v0.18.0
