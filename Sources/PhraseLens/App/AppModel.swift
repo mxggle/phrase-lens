@@ -1946,37 +1946,114 @@ final class AppModel: ObservableObject {
     }
   }
 
-  func captureOCR() {
-    NSApp.hide(nil)
+  /// Reads text off a part of the screen the reader drags across.
+  ///
+  /// From the shortcut or the menu bar, the text opens in the lookup pop-up
+  /// beside the pointer, the way a selection does, unless the reader turned
+  /// that off. From the main window's own capture button it fills the
+  /// window's input instead: that is where the reader asked from.
+  func captureOCR(intoWorkbench: Bool = false) {
+    let settings = settingsStore.settings
+    let inPopup = !intoWorkbench && settings.screenTextShowsPopup
+    let concealed = settings.screenTextHidesMainWindow
+      ? WindowCoordinator.concealMainWindowForCapture()
+      : nil
     Task {
+      let recognized: Result<String, any Error>
       do {
-        let text = try await ocr.captureAndRecognize()
-        inputText = text
-        selectionContext = nil
-        selectionDiagnostics = nil
-        inputSource = .ocr
-        restoredSourceLanguage = nil
-        resetFollowUps()
-        selectDefaultAction()
-        WindowCoordinator.showMain()
-        if settingsStore.settings.autoTranslate {
-          self.translate()
-        }
-      } catch let error as TranslationError where error == .cancelled {
-        WindowCoordinator.showMain()
-        statusMessage = L10n.isChinese ? "已取消截屏识别" : "OCR cancelled"
-      } catch let error as TranslationError where error == .noTextRecognized {
-        // A crop that holds no text is an outcome, not a failure, and it is
-        // reported the way an empty selection already is. The modal this used to
-        // raise arrived while the window was still coming back from being hidden,
-        // and its backing surfaces blocked the main thread in the render server
-        // for most of a second — the beachball the user actually saw.
-        WindowCoordinator.showMain()
-        statusMessage = error.localizedDescription
+        recognized = .success(try await ocr.captureAndRecognize())
       } catch {
-        WindowCoordinator.showMain()
-        errorMessage = error.localizedDescription
+        recognized = .failure(error)
       }
+      WindowCoordinator.revealAfterCapture(concealed)
+      if inPopup {
+        showScreenTextInPopup(recognized)
+      } else {
+        showScreenTextInWorkbench(recognized)
+      }
+    }
+  }
+
+  /// The recognized text as a lookup in the pop-up, with the main window's
+  /// own work set aside until the pop-up is gone, as ⌥F does.
+  private func showScreenTextInPopup(_ recognized: Result<String, any Error>) {
+    var text = ""
+    var failure: String?
+    switch recognized {
+    case .success(let recognizedText):
+      text = recognizedText
+    case .failure(let error as TranslationError) where error == .cancelled:
+      // Escape, or a click that never became a drag: nothing was asked for,
+      // so nothing opens.
+      return
+    case .failure(let error as TranslationError) where error == .noTextRecognized:
+      // Nothing readable in the crop. The pop-up still opens, as a field to
+      // type into, the way ⌥F does with nothing selected.
+      break
+    case .failure(let error):
+      failure = error.localizedDescription
+    }
+
+    // Everything from here to showing the pop-up runs in one go. Parking any
+    // earlier, before the drag, would race a pinned or closing pop-up: the
+    // drag itself is a click outside it.
+    stopTranslation()
+    parkWorkspace()
+    selectionCaptureID = UUID()
+    // First, because setting the input clears the result and the error.
+    inputText = text
+    outputText = ""
+    outputRendering = .plain
+    selectionContext = nil
+    selectionDiagnostics = nil
+    insertionTarget = nil
+    selectionAnchorRect = nil
+    selectionWasEmpty = false
+    selectionBundleIdentifier = nil
+    selectionApplicationName = nil
+    inputSource = .ocr
+    restoredSourceLanguage = nil
+    resetFollowUps()
+    errorMessage = failure
+    statusMessage = L10n.isChinese ? "就绪" : "Ready"
+    selectPopupDefaultAction()
+    selectionPopupSessionID = UUID()
+    SelectionPanelCoordinator.shared.show(model: self)
+    if !text.isEmpty, failure == nil, settingsStore.settings.autoTranslate {
+      translate()
+    }
+  }
+
+  /// The recognized text in the main window's input, which the window then
+  /// comes forward to show.
+  private func showScreenTextInWorkbench(_ recognized: Result<String, any Error>) {
+    do {
+      let text = try recognized.get()
+      inputText = text
+      selectionContext = nil
+      selectionDiagnostics = nil
+      inputSource = .ocr
+      restoredSourceLanguage = nil
+      resetFollowUps()
+      selectDefaultAction()
+      WindowCoordinator.showMain()
+      if settingsStore.settings.autoTranslate {
+        self.translate()
+      }
+    } catch let error as TranslationError where error == .cancelled {
+      WindowCoordinator.showMain()
+      statusMessage = L10n.isChinese ? "已取消截屏识别" : "OCR cancelled"
+    } catch let error as TranslationError where error == .noTextRecognized {
+      // A crop that holds no text is an outcome, not a failure, and it is
+      // reported the way an empty selection already is. The modal this used to
+      // raise arrived while the window was still coming back from being hidden,
+      // and its backing surfaces blocked the main thread in the render server
+      // for most of a second — the beachball the user actually saw.
+      WindowCoordinator.showMain()
+      statusMessage = error.localizedDescription
+    } catch {
+      WindowCoordinator.showMain()
+      errorMessage = error.localizedDescription
     }
   }
 
@@ -2245,6 +2322,27 @@ enum WindowCoordinator {
       return
     }
     showMain()
+  }
+
+  /// Takes the main window out of the way of a screen capture without moving
+  /// it: it turns see-through and lets clicks pass, so the drag can go over
+  /// it and the text behind it is captured. Ordering it out and back in
+  /// instead would bring it back in front of whatever the reader was working
+  /// in — the big window popping up that the pop-up is there to avoid.
+  /// Returns the window to bring back, or nil when none was on screen.
+  static func concealMainWindowForCapture() -> NSWindow? {
+    guard let window = mainWindow(), window.isVisible, window.alphaValue > 0 else { return nil }
+    window.alphaValue = 0
+    window.ignoresMouseEvents = true
+    return window
+  }
+
+  /// Puts back a window `concealMainWindowForCapture` took out of the way,
+  /// where it was in the stack and with the focus it had.
+  static func revealAfterCapture(_ window: NSWindow?) {
+    guard let window else { return }
+    window.alphaValue = 1
+    window.ignoresMouseEvents = false
   }
 
   nonisolated static func shouldHideMainWindow(isVisible: Bool, isKeyWindow: Bool) -> Bool {

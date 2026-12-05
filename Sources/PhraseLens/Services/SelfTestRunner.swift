@@ -694,6 +694,23 @@ enum SelfTestRunner {
         "legacy settings values changed during action-settings migration",
         failures: &failures
       )
+      // Screen text opens in the pop-up from now on, and the main window
+      // still steps aside while the reader drags, as it did before.
+      var screenText = migrated
+      check(
+        screenText.screenTextShowsPopup && screenText.screenTextHidesMainWindow,
+        "settings saved before the screen-text switches did not start them on",
+        failures: &failures
+      )
+      screenText.screenTextShowsPopup = false
+      screenText.screenTextHidesMainWindow = false
+      let restoredScreenText = try JSONDecoder().decode(
+        AppSettings.self, from: JSONEncoder().encode(screenText))
+      check(
+        !restoredScreenText.screenTextShowsPopup && !restoredScreenText.screenTextHidesMainWindow,
+        "the screen-text switches were not kept when settings were saved",
+        failures: &failures
+      )
       check(
         migrated.actionOrder == TranslationAction.defaultOrder
           // Compose arrives with the writing pop-up, kept off the lookup one.

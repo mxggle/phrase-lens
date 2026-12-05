@@ -890,9 +890,10 @@ private struct SelectionPanelBody: View {
   /// screen for the last one.
   private func startLookup() {
     isSourceExpanded = false
-    // Typed lookups — the shortcut with nothing selected — open on the field,
-    // with the caret already in it.
+    // Typed lookups — the shortcut with nothing selected, or a screen capture
+    // with no text in it — open on the field, with the caret already in it.
     isEditingSource = model.inputSource == .manual
+      || (model.inputSource == .ocr && model.inputText.isEmpty)
     if isEditingSource { focusSourceField() }
   }
 
@@ -1045,6 +1046,9 @@ private struct SelectionPanelBody: View {
     if model.inputSource == .selection, let app = model.selectionApplicationName, !app.isEmpty {
       return L10n.isChinese ? "来自 \(app)" : "From \(app)"
     }
+    if model.inputSource == .ocr {
+      return L10n.isChinese ? "截屏识别" : "Screen Text"
+    }
     return L10n.isChinese ? "查词" : "Look Up"
   }
 
@@ -1183,6 +1187,9 @@ private struct SelectionPanelBody: View {
   private var sourcePlaceholder: String {
     if model.selectionWasEmpty, model.inputText.isEmpty {
       return L10n.isChinese ? "没有读到选中的文字，可以直接输入要查的内容" : "Nothing was selected. Type what to look up"
+    }
+    if model.inputSource == .ocr, model.inputText.isEmpty {
+      return L10n.isChinese ? "这块区域里没认出文字，可以直接输入要查的内容" : "No text was found there. Type what to look up"
     }
     return L10n.isChinese ? "输入要查的单词或句子" : "Type a word or a sentence"
   }

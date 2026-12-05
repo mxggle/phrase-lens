@@ -1265,6 +1265,12 @@ struct AppSettings: Codable, Equatable, Sendable {
   /// Keeps the pop-up on screen when the user clicks away from it, so working
   /// in another app while reading a result no longer costs the result.
   var selectionPanelPinned = false
+  /// Opens text read off the screen in the lookup pop-up beside the pointer.
+  /// Off, it fills the main window's input, which comes forward to show it.
+  var screenTextShowsPopup = true
+  /// Makes the main window see-through while the reader drags across the
+  /// screen, so it cannot cover the text, then puts it back as it was.
+  var screenTextHidesMainWindow = true
   var useClipboardFallback = true
   var theme: AppTheme = .system
   var appLanguage: AppLanguage = .system
@@ -1334,6 +1340,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     case selectionPanelTopLeft
     case selectionPanelWidth
     case selectionPanelPinned
+    case screenTextShowsPopup
+    case screenTextHidesMainWindow
     case useClipboardFallback
     case theme
     case appLanguage
@@ -1425,6 +1433,10 @@ struct AppSettings: Codable, Equatable, Sendable {
       try container.decodeIfPresent(Double.self, forKey: .selectionPanelWidth) ?? 480
     selectionPanelPinned =
       try container.decodeIfPresent(Bool.self, forKey: .selectionPanelPinned) ?? false
+    screenTextShowsPopup =
+      try container.decodeIfPresent(Bool.self, forKey: .screenTextShowsPopup) ?? true
+    screenTextHidesMainWindow =
+      try container.decodeIfPresent(Bool.self, forKey: .screenTextHidesMainWindow) ?? true
     useClipboardFallback =
       try container.decodeIfPresent(Bool.self, forKey: .useClipboardFallback)
       ?? true
