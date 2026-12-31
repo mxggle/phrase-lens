@@ -4,7 +4,7 @@ PhraseLens uses pinned Sparkle 2.10.0 to check for updates, download signed arch
 
 ## User experience and bootstrap
 
-Install the first updater-enabled release manually from [GitHub Releases](https://github.com/mxggle/phrase-lens/releases/latest) and move PhraseLens.app into Applications. Older builds without Sparkle cannot discover this update themselves. Until releases are notarized, approve the application through macOS's app-specific Open/Open Anyway flow; never disable Gatekeeper globally.
+Install the first updater-enabled release manually from [GitHub Releases](https://github.com/mxggle/phrase-lens/releases/latest) and move PhraseLens.app into Applications. Older builds without Sparkle cannot discover this update themselves. The published 0.19.0 downloads and later releases are notarized, so they open without the Open Anyway flow; never disable Gatekeeper globally.
 
 Sparkle asks whether to check automatically on the second launch. Users can also check manually and change the update preferences in Settings. Automatic downloading requires a separate explicit opt-in. System profiling is disabled. Update checks contact GitHub for release metadata and assets; they do not send translation text or provider credentials.
 
@@ -49,8 +49,6 @@ Notarization lets a downloaded PhraseLens open without the Open Anyway step. It 
 `release.sh` checks the `phraselens-notary` profile before it changes any version files. It refuses to publish an app or DMG without a stapled ticket unless `ALLOW_UNNOTARIZED=1` is set. Use `NOTARY_PROFILE` to choose a different profile.
 
 Switching from the self-signed identity to Developer ID changes the app's designated requirement. Existing users must grant Accessibility and Screen Recording again after that update; mention this in its release notes. Sparkle accepts the update because the Ed25519 key does not change. Rotate only one of the update key and the signing identity in a single release.
-
-After the first notarized release, remove the `caveats` block from `Casks/phraselens.rb` in [mxggle/homebrew-tap](https://github.com/mxggle/homebrew-tap) and the "Opening it the first time" section from the README.
 
 ## Release automation
 

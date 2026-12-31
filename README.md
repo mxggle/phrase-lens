@@ -115,31 +115,17 @@ New Kimi profiles use the international API endpoint. Existing provider endpoint
 brew install --cask mxggle/tap/phraselens
 ```
 
-PhraseLens updates itself in-app, so `brew upgrade` leaves it alone unless you pass `--greedy`. The first launch still needs the one-time approval below.
+PhraseLens updates itself in-app, so `brew upgrade` leaves it alone unless you pass `--greedy`.
 
 ### Direct download
 
 Grab the latest `PhraseLens.dmg` or `PhraseLens.zip` from the [Releases page](https://github.com/mxggle/phrase-lens/releases/latest), then drag **PhraseLens.app** into your **Applications** folder.
 
-### Opening it the first time
-
-Release builds are code-signed but **not yet notarized by Apple**, so macOS blocks the first launch with *"PhraseLens cannot be opened because Apple cannot check it for malicious software."* This is expected. To open it:
-
-1. Right-click (or Control-click) **PhraseLens.app** in Applications and choose **Open**.
-2. Click **Open** again in the dialog that appears.
-
-Alternatively, launch it once normally, then go to **System Settings → Privacy & Security**, scroll to the Security section, and click **Open Anyway** next to the PhraseLens message.
-
-macOS remembers approval for this installed app. Future downloads or changes to signing can still require approval.
-
-> [!NOTE]
-> Don't disable Gatekeeper system-wide to work around this. The steps above approve this one app and leave the rest of your Mac protected.
-
 ### Application updates
 
 Updater-enabled builds use Sparkle 2.10.0. Install the first such release manually; Sparkle asks about automatic checks on the second launch, and automatic downloading requires a separate opt-in. You can also check manually and change update preferences in Settings. System profiling is disabled.
 
-Archives and the feed are authenticated with Ed25519, and archives are verified before extraction. This works without a paid Apple account, but does not provide Apple notarization or remove initial macOS approval requirements. See [update setup, security, release workflow, and testing](docs/UPDATES.md).
+Archives and the feed are authenticated with Ed25519, and archives are verified before extraction. Releases are also signed with a Developer ID and notarized by Apple. See [update setup, security, release workflow, and testing](docs/UPDATES.md).
 
 ### First-run setup
 
