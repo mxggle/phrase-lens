@@ -113,8 +113,11 @@ struct SettingsScreen: View {
           }
         }
 
-        Section {
+        Section(L10n.isChinese ? "关于" : "About") {
           LabeledContent(L10n.isChinese ? "版本" : "Version", value: Self.version)
+          LabeledContent(L10n.isChinese ? "开发者" : "Developer") {
+            Link("@szyproto · X", destination: URL(string: "https://x.com/szyproto")!)
+          }
         }
       }
       .navigationTitle(L10n.isChinese ? "设置" : "Settings")
