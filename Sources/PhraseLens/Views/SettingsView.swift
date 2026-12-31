@@ -1768,6 +1768,15 @@ private struct AboutSettingsPane: View {
           .foregroundStyle(palette.foreground)
         }
         Hairline()
+        SettingsRow(L10n.isChinese ? "开发者" : "Developer") {
+          Link(
+            "@szyproto · X",
+            destination: URL(string: "https://x.com/szyproto")!
+          )
+          .font(AppFont.bodyMedium)
+          .foregroundStyle(palette.foreground)
+        }
+        Hairline()
         SettingsRow(
           L10n.isChinese ? "致谢与数据来源" : "Attribution",
           detail: L10n.isChinese ? "灵感来自 nextai-translator 项目。" : "Inspired by the nextai-translator project."
